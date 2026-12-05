@@ -1,0 +1,8 @@
+{
+  "name": "Paru Parlour — Luxury Beauty Salon & Bridal Studio",
+  "description": "Official beauty salon and bridal studio showcase for Paru Parlour in Gadag-Betageri, Karnataka. Hair styling, bridal makeup, skin care, and appointment enquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
