@@ -7,5 +7,5 @@ coverage/
 .env*
 !.env.example
 .gmp_cache/
-data/
+/data/
 
