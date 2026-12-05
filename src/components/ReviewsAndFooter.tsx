@@ -43,12 +43,30 @@ export function ReviewsAndFooter() {
           fetch('/api/google-reviews'),
         ]);
 
-        if (active && siteRes.ok) {
+        if (
+          active &&
+          siteRes.ok &&
+          siteRes.headers.get('content-type')?.includes('application/json')
+        ) {
           const siteData = (await siteRes.json()) as { reviews?: WebsiteReview[] };
           setWebsiteReviews(siteData.reviews || []);
+        } else if (active) {
+          try {
+            const cached = localStorage.getItem('paru_parlour_website_reviews');
+            if (cached) {
+              const parsed = JSON.parse(cached) as WebsiteReview[];
+              if (Array.isArray(parsed)) setWebsiteReviews(parsed);
+            }
+          } catch {
+            // ignore storage errors
+          }
         }
 
-        if (active && googleRes.ok) {
+        if (
+          active &&
+          googleRes.ok &&
+          googleRes.headers.get('content-type')?.includes('application/json')
+        ) {
           const gData = (await googleRes.json()) as {
             configured?: boolean;
             reviews?: GoogleReviewItem[];
@@ -96,6 +114,40 @@ export function ReviewsAndFooter() {
           feedback: feedback.trim(),
         }),
       });
+
+      const isJson = response.headers
+        .get('content-type')
+        ?.includes('application/json');
+
+      if (!isJson) {
+        // Static deployment fallback (no /api server running)
+        const localReview: WebsiteReview = {
+          id: `rev_${Date.now()}`,
+          customerName: customerName.trim(),
+          rating,
+          feedback: feedback.trim(),
+          createdAt: new Date().toISOString(),
+        };
+        setWebsiteReviews((prev) => {
+          const next = [localReview, ...prev];
+          try {
+            localStorage.setItem(
+              'paru_parlour_website_reviews',
+              JSON.stringify(next)
+            );
+          } catch {
+            // ignore storage errors
+          }
+          return next;
+        });
+        setCustomerName('');
+        setRating(5);
+        setFeedback('');
+        setSubmitMessage(
+          'Thank you for sharing your feedback on our website! Connect a backend database (such as Supabase) in production to share visitor feedback across devices.'
+        );
+        return;
+      }
 
       const data = (await response.json()) as {
         review?: WebsiteReview;
